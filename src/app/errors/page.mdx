@@ -1,68 +1,85 @@
 export const metadata = {
   title: 'Errors',
   description:
-    'In this guide, we will talk about what happens when something goes wrong while you work with the API.',
+    'In this guide, we will talk about what happens when something goes wrong while you work with the Reloadify API.',
 }
 
 # Errors
 
-In this guide, we will talk about what happens when something goes wrong while you work with the API. Mistakes happen, and mostly they will be yours, not ours. Let's look at some status codes and error types you might encounter. {{ className: 'lead' }}
+In this guide, we will talk about what happens when something goes wrong while you work with the Reloadify API. Mistakes happen, and mostly they will be yours, not ours. Let us look at some status codes and error types you might encounter. {{ className: 'lead' }}
 
-You can tell if your request was successful by checking the status code when receiving an API response. If a response comes back unsuccessful, you can use the error type and error message to figure out what has gone wrong and do some rudimentary debugging (before contacting support).
+You can tell if your request was successful by checking the status code when receiving an API response. If a response comes back unsuccessful, you can use the error message to figure out what has gone wrong.
 
 <Note>
-  Before reaching out to support with an error, please be aware that 99% of all
-  reported errors are, in fact, user errors. Therefore, please carefully check
-  your code before contacting Protocol support.
+  Always check the HTTP status code of the response before attempting to parse the response body. A 2xx status code indicates success, while 4xx and 5xx codes indicate an error.
 </Note>
 
 ---
 
 ## Status codes
 
-Here is a list of the different categories of status codes returned by the Protocol API. Use these to understand if a request was successful.
+Here is a list of the different categories of status codes returned by the Reloadify API. Use these to understand if a request was successful.
 
 <Properties>
-  <Property name="2xx">
-    A 2xx status code indicates a successful response.
+  <Property name="200 OK">
+    The request was successful and the response body contains the requested data.
   </Property>
-  <Property name="4xx">
-    A 4xx status code indicates a client error — this means it's a _you_
-    problem.
+  <Property name="201 Created">
+    The resource was successfully created.
   </Property>
-  <Property name="5xx">
-    A 5xx status code indicates a server error — you won't be seeing these.
+  <Property name="204 No Content">
+    The request was successful but there is no response body. Typically returned for DELETE requests.
+  </Property>
+  <Property name="400 Bad Request">
+    The request was malformed or missing required parameters.
+  </Property>
+  <Property name="401 Unauthorized">
+    The access token is missing, invalid, or expired.
+  </Property>
+  <Property name="403 Forbidden">
+    You do not have permission to access the requested resource.
+  </Property>
+  <Property name="404 Not Found">
+    The requested resource does not exist.
+  </Property>
+  <Property name="422 Unprocessable Entity">
+    The request body contains invalid data. Check the error message for details.
+  </Property>
+  <Property name="429 Too Many Requests">
+    You have exceeded the rate limit. Wait before making more requests.
+  </Property>
+  <Property name="500 Internal Server Error">
+    Something went wrong on our end. If this persists, contact support.
   </Property>
 </Properties>
 
 ---
 
-## Error types
+## Error response format
 
 <Row>
   <Col>
 
-    Whenever a request is unsuccessful, the Protocol API will return an error response with an error type and message. You can use this information to understand better what has gone wrong and how to fix it. Most of the error messages are pretty helpful and actionable.
-
-    Here is a list of the two error types supported by the Protocol API — use these to understand what you have done wrong.
-
-    <Properties>
-      <Property name="api_error">
-        This means that we made an error, which is highly speculative and unlikely.
-      </Property>
-      <Property name="invalid_request">
-        This means that you made an error, which is much more likely.
-      </Property>
-    </Properties>
+    When the API returns an error, the response body contains a JSON object with details about what went wrong. Use the `message` field to understand the issue and how to fix it.
 
   </Col>
-  <Col>
+  <Col sticky>
 
-    ```bash {{ title: "Error response" }}
+    ```json {{ title: 'Error response' }}
     {
-      "type": "api_error",
-      "message": "No way this is happening!?",
-      "documentation_url": "https://protocol.chat/docs/errors/api_error"
+      "error": "Unauthorized",
+      "message": "The access token is invalid or has expired."
+    }
+    ```
+
+    ```json {{ title: 'Validation error response' }}
+    {
+      "error": "Unprocessable Entity",
+      "message": "Validation failed",
+      "errors": {
+        "email": ["is invalid"],
+        "first_name": ["cannot be blank"]
+      }
     }
     ```
 

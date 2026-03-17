@@ -1,61 +1,68 @@
 export const metadata = {
   title: 'Pagination',
   description:
-    'In this guide, we will look at how to work with paginated responses when querying the Protocol API',
+    'In this guide, we will look at how to work with paginated responses when querying the Reloadify API.',
 }
 
 # Pagination
 
-In this guide, we will look at how to work with paginated responses when querying the Protocol API. By default, all responses limit results to ten. However, you can go as high as 100 by adding a `limit` parameter to your requests. If you are using one of the official Protocol API client libraries, you don't need to worry about pagination, as it's all being taken care of behind the scenes. {{ className: 'lead' }}
+In this guide, we will look at how to work with paginated responses when querying the Reloadify API. By default, all list endpoints return 10 results per page. You can request up to 250 results per page by adding a `per_page` parameter to your requests. {{ className: 'lead' }}
 
-When an API response returns a list of objects, no matter the amount, pagination is supported. In paginated responses, objects are nested in a `data` attribute and have a `has_more` attribute that indicates whether you have reached the end of the last page. You can use the `starting_after` and `ending_before` query parameters to browse pages.
+All list endpoints support pagination using `page` and `per_page` query parameters. The response includes metadata to help you navigate through the results.
 
-## Example using cursors
+## Query parameters
+
+<Properties>
+  <Property name="page" type="integer">
+    The page number to retrieve. Defaults to `1`.
+  </Property>
+  <Property name="per_page" type="integer">
+    The number of results per page. Defaults to `10`, maximum `250`.
+  </Property>
+</Properties>
+
+## Example using pagination
 
 <Row>
   <Col>
 
-    In this example, we request the page that starts after the conversation with id `s4WycXedwhQrEFuM`. As a result, we get a list of three conversations and can tell by the `has_more` attribute that we have reached the end of the resultset.
-
-    <Properties>
-      <Property name="starting_after" type="string">
-        The last ID on the page you're currently on when you want to fetch the next page.
-      </Property>
-      <Property name="ending_before" type="string">
-        The first ID on the page you're currently on when you want to fetch the previous page.
-      </Property>
-      <Property name="limit" type="integer">
-        Limit the number of items returned.
-      </Property>
-    </Properties>
+    In this example, we request the second page of profiles with 20 results per page.
 
   </Col>
-  <Col>
+  <Col sticky>
 
-    ```bash {{ title: 'Manual pagination using cURL' }}
-    curl -G https://api.protocol.chat/v1/conversations \
+    <CodeGroup title="Request" tag="GET" label="/v2/languages/:language_id/profiles">
+
+    ```bash
+    curl -G https://app.reloadify.com/api/v2/languages/en/profiles \
       -H "Authorization: Bearer {token}" \
-      -d starting_after="s4WycXedwhQrEFuM" \
-      -d limit=10
+      -d page=2 \
+      -d per_page=20
     ```
 
-    ```json {{ title: 'Paginated response' }}
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
     {
-      "has_more": false,
       "data": [
         {
-          "id": "WAz8eIbvDR60rouK",
-          // ...
+          "id": "prf_a1b2c3",
+          "email": "jane@example.com",
+          "first_name": "Jane",
+          "last_name": "Doe"
         },
         {
-          "id": "hSIhXBhNe8X1d8Et"
-          // ...
-        },
-        {
-          "id": "fbwYwpi9C2ybt6Yb"
-          // ...
+          "id": "prf_d4e5f6",
+          "email": "john@example.com",
+          "first_name": "John",
+          "last_name": "Smith"
         }
-      ]
+      ],
+      "meta": {
+        "current_page": 2,
+        "per_page": 20,
+        "total": 350
+      }
     }
     ```
 
