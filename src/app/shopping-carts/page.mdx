@@ -1,0 +1,663 @@
+export const metadata = {
+  title: 'Shopping Carts',
+  description:
+    'On this page, we will dive into the different shopping cart endpoints you can use to manage abandoned and active carts programmatically.',
+}
+
+export const sections = [
+  { title: 'The shopping cart model', id: 'the-shopping-cart-model' },
+  { title: 'List all shopping carts', id: 'list-all-shopping-carts' },
+  { title: 'Create or update a shopping cart', id: 'create-or-update-a-shopping-cart' },
+  { title: 'Retrieve a shopping cart', id: 'retrieve-a-shopping-cart' },
+  { title: 'Delete a shopping cart', id: 'delete-a-shopping-cart' },
+  { title: 'List cart products', id: 'list-cart-products' },
+  { title: 'Add product to cart', id: 'add-product-to-cart' },
+  { title: 'Remove product from cart', id: 'remove-product-from-cart' },
+]
+
+# Shopping Carts
+
+Shopping carts represent active or abandoned carts in your e-commerce platform. They contain product references, pricing, and recovery information for abandoned cart flows. All shopping cart endpoints are scoped to a language. {{ className: 'lead' }}
+
+## The shopping cart model
+
+The shopping cart model contains all the information about a cart, including the associated profile, products, pricing, and recovery details for abandoned cart emails.
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">
+    Unique identifier for the shopping cart.
+  </Property>
+  <Property name="profile_id" type="string">
+    The identifier of the profile associated with this cart.
+  </Property>
+  <Property name="product_ids" type="array">
+    An array of product identifiers currently in the cart.
+  </Property>
+  <Property name="currency" type="string">
+    The currency code for the cart total (e.g., `EUR`, `USD`).
+  </Property>
+  <Property name="price" type="string">
+    The total price of the cart.
+  </Property>
+  <Property name="recovery_url" type="string">
+    The URL that allows the customer to recover and complete this cart.
+  </Property>
+  <Property name="recovery_token" type="string">
+    A unique token used to authenticate the cart recovery link.
+  </Property>
+  <Property name="deleted" type="boolean">
+    Whether the shopping cart has been soft-deleted.
+  </Property>
+  <Property name="created_at" type="datetime">
+    Timestamp of when the cart was created.
+  </Property>
+  <Property name="updated_at" type="datetime">
+    Timestamp of when the cart was last updated.
+  </Property>
+  <Property name="custom_attributes" type="array">
+    An array of custom attribute objects with `name` and a value field (`string_value`, `integer_value`, `date_value`, `datetime_value`, or `boolean_value`).
+  </Property>
+</Properties>
+
+---
+
+## List all shopping carts {{ tag: 'GET', label: '/v2/languages/:language_id/shopping_carts' }}
+
+<Row>
+  <Col>
+
+    This endpoint allows you to retrieve a paginated list of all shopping carts for a given language. By default, a maximum of ten carts are shown per page, with a maximum of 250 per page.
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="page" type="integer">
+        Page offset to fetch. Defaults to `1`.
+      </Property>
+      <Property name="per_page" type="integer">
+        Number of shopping carts per page. Defaults to `10`, maximum `250`.
+      </Property>
+      <Property name="created_after" type="timestamp">
+        Only return shopping carts created after this date.
+      </Property>
+      <Property name="created_before" type="timestamp">
+        Only return shopping carts created before this date.
+      </Property>
+      <Property name="updated_after" type="timestamp">
+        Only return shopping carts updated after this date.
+      </Property>
+      <Property name="updated_before" type="timestamp">
+        Only return shopping carts updated before this date.
+      </Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v2/languages/:language_id/shopping_carts">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://app.reloadify.com/api/v2/languages/en/shopping_carts \
+      -H "Authorization: Bearer {token}" \
+      -d per_page=10 \
+      -d page=1
+    ```
+
+    ```js
+    const response = await fetch(
+      'https://app.reloadify.com/api/v2/languages/en/shopping_carts?per_page=10&page=1',
+      {
+        headers: {
+          Authorization: 'Bearer {token}',
+        },
+      },
+    )
+    const carts = await response.json()
+    ```
+
+    ```python
+    import requests
+
+    response = requests.get(
+        "https://app.reloadify.com/api/v2/languages/en/shopping_carts",
+        headers={"Authorization": "Bearer {token}"},
+        params={"per_page": 10, "page": 1},
+    )
+    carts = response.json()
+    ```
+
+    ```php
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL,
+      'https://app.reloadify.com/api/v2/languages/en/shopping_carts?per_page=10&page=1');
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+      'Authorization: Bearer {token}',
+    ]);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    $response = curl_exec($ch);
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "cart_8f3k2m",
+          "profile_id": "prof_abc123",
+          "product_ids": ["prod_wool_sweater", "prod_leather_belt"],
+          "currency": "EUR",
+          "price": "134.95",
+          "recovery_url": "https://example-store.com/cart/recover/8f3k2m?token=rec_tk_a1b2c3",
+          "recovery_token": "rec_tk_a1b2c3",
+          "deleted": false,
+          "created_at": "2026-03-15T14:22:00Z",
+          "updated_at": "2026-03-15T14:35:00Z",
+          "custom_attributes": []
+        },
+        {
+          "id": "cart_9g4l3n"
+          // ...
+        }
+      ]
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Create or update a shopping cart {{ tag: 'PUT', label: '/v2/languages/:language_id/shopping_carts' }}
+
+<Row>
+  <Col>
+
+    This endpoint allows you to create a new shopping cart or update an existing one. If a cart with the given ID already exists, it will be updated. The request body must wrap the cart data inside a `shopping_cart` object.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="id" type="string">
+        The unique identifier for the shopping cart in your system.
+      </Property>
+      <Property name="profile_id" type="string">
+        The identifier of the profile associated with this cart.
+      </Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="currency" type="string">
+        The currency code for the cart total (e.g., `EUR`, `USD`).
+      </Property>
+      <Property name="price" type="string">
+        The total price of the cart.
+      </Property>
+      <Property name="recovery_url" type="string">
+        The URL that allows the customer to recover this cart.
+      </Property>
+      <Property name="recovery_token" type="string">
+        A unique token used to authenticate the cart recovery link.
+      </Property>
+      <Property name="created_at" type="datetime">
+        Timestamp of when the cart was created. Useful for backfilling historical data.
+      </Property>
+      <Property name="updated_at" type="datetime">
+        Timestamp of when the cart was last updated.
+      </Property>
+      <Property name="custom_attributes" type="array">
+        An array of custom attribute objects. Each object requires a `name` and one value field: `string_value`, `integer_value`, `date_value`, `datetime_value`, or `boolean_value`.
+      </Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PUT" label="/v2/languages/:language_id/shopping_carts">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PUT https://app.reloadify.com/api/v2/languages/en/shopping_carts \
+      -H "Authorization: Bearer {token}" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "shopping_cart": {
+          "id": "cart_8f3k2m",
+          "profile_id": "prof_abc123",
+          "currency": "EUR",
+          "price": "134.95",
+          "recovery_url": "https://example-store.com/cart/recover/8f3k2m?token=rec_tk_a1b2c3",
+          "recovery_token": "rec_tk_a1b2c3",
+          "custom_attributes": [
+            {
+              "name": "cart_source",
+              "string_value": "mobile_app"
+            }
+          ]
+        }
+      }'
+    ```
+
+    ```js
+    const response = await fetch(
+      'https://app.reloadify.com/api/v2/languages/en/shopping_carts',
+      {
+        method: 'PUT',
+        headers: {
+          Authorization: 'Bearer {token}',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          shopping_cart: {
+            id: 'cart_8f3k2m',
+            profile_id: 'prof_abc123',
+            currency: 'EUR',
+            price: '134.95',
+            recovery_url: 'https://example-store.com/cart/recover/8f3k2m?token=rec_tk_a1b2c3',
+            recovery_token: 'rec_tk_a1b2c3',
+            custom_attributes: [
+              {
+                name: 'cart_source',
+                string_value: 'mobile_app',
+              },
+            ],
+          },
+        }),
+      },
+    )
+    ```
+
+    ```python
+    import requests
+
+    response = requests.put(
+        "https://app.reloadify.com/api/v2/languages/en/shopping_carts",
+        headers={
+            "Authorization": "Bearer {token}",
+            "Content-Type": "application/json",
+        },
+        json={
+            "shopping_cart": {
+                "id": "cart_8f3k2m",
+                "profile_id": "prof_abc123",
+                "currency": "EUR",
+                "price": "134.95",
+                "recovery_url": "https://example-store.com/cart/recover/8f3k2m?token=rec_tk_a1b2c3",
+                "recovery_token": "rec_tk_a1b2c3",
+                "custom_attributes": [
+                    {
+                        "name": "cart_source",
+                        "string_value": "mobile_app",
+                    }
+                ],
+            }
+        },
+    )
+    ```
+
+    ```php
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL,
+      'https://app.reloadify.com/api/v2/languages/en/shopping_carts');
+    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'PUT');
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+      'Authorization: Bearer {token}',
+      'Content-Type: application/json',
+    ]);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
+      'shopping_cart' => [
+        'id' => 'cart_8f3k2m',
+        'profile_id' => 'prof_abc123',
+        'currency' => 'EUR',
+        'price' => '134.95',
+        'recovery_url' => 'https://example-store.com/cart/recover/8f3k2m?token=rec_tk_a1b2c3',
+        'recovery_token' => 'rec_tk_a1b2c3',
+      ],
+    ]));
+    $response = curl_exec($ch);
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "id": "cart_8f3k2m",
+      "profile_id": "prof_abc123",
+      "product_ids": [],
+      "currency": "EUR",
+      "price": "134.95",
+      "recovery_url": "https://example-store.com/cart/recover/8f3k2m?token=rec_tk_a1b2c3",
+      "recovery_token": "rec_tk_a1b2c3",
+      "deleted": false,
+      "created_at": "2026-03-15T14:22:00Z",
+      "updated_at": "2026-03-15T14:22:00Z",
+      "custom_attributes": [
+        {
+          "name": "cart_source",
+          "string_value": "mobile_app"
+        }
+      ]
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve a shopping cart {{ tag: 'GET', label: '/v2/languages/:language_id/shopping_carts/:shopping_cart_id' }}
+
+<Row>
+  <Col>
+
+    This endpoint allows you to retrieve a shopping cart by providing the cart ID. Refer to [the model](#the-shopping-cart-model) at the top of this page to see which properties are included with shopping cart objects.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v2/languages/en/shopping_carts/cart_8f3k2m">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://app.reloadify.com/api/v2/languages/en/shopping_carts/cart_8f3k2m \
+      -H "Authorization: Bearer {token}"
+    ```
+
+    ```js
+    const response = await fetch(
+      'https://app.reloadify.com/api/v2/languages/en/shopping_carts/cart_8f3k2m',
+      {
+        headers: {
+          Authorization: 'Bearer {token}',
+        },
+      },
+    )
+    const cart = await response.json()
+    ```
+
+    ```python
+    import requests
+
+    response = requests.get(
+        "https://app.reloadify.com/api/v2/languages/en/shopping_carts/cart_8f3k2m",
+        headers={"Authorization": "Bearer {token}"},
+    )
+    cart = response.json()
+    ```
+
+    ```php
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL,
+      'https://app.reloadify.com/api/v2/languages/en/shopping_carts/cart_8f3k2m');
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+      'Authorization: Bearer {token}',
+    ]);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    $response = curl_exec($ch);
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "id": "cart_8f3k2m",
+      "profile_id": "prof_abc123",
+      "product_ids": ["prod_wool_sweater", "prod_leather_belt"],
+      "currency": "EUR",
+      "price": "134.95",
+      "recovery_url": "https://example-store.com/cart/recover/8f3k2m?token=rec_tk_a1b2c3",
+      "recovery_token": "rec_tk_a1b2c3",
+      "deleted": false,
+      "created_at": "2026-03-15T14:22:00Z",
+      "updated_at": "2026-03-15T14:35:00Z",
+      "custom_attributes": [
+        {
+          "name": "cart_source",
+          "string_value": "mobile_app"
+        }
+      ]
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Delete a shopping cart {{ tag: 'DELETE', label: '/v2/languages/:language_id/shopping_carts/:shopping_cart_id' }}
+
+<Row>
+  <Col>
+
+    This endpoint allows you to delete a shopping cart. Be careful -- this action is irreversible and will remove all data associated with the cart.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="DELETE" label="/v2/languages/en/shopping_carts/cart_8f3k2m">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X DELETE https://app.reloadify.com/api/v2/languages/en/shopping_carts/cart_8f3k2m \
+      -H "Authorization: Bearer {token}"
+    ```
+
+    ```js
+    const response = await fetch(
+      'https://app.reloadify.com/api/v2/languages/en/shopping_carts/cart_8f3k2m',
+      {
+        method: 'DELETE',
+        headers: {
+          Authorization: 'Bearer {token}',
+        },
+      },
+    )
+    ```
+
+    ```python
+    import requests
+
+    response = requests.delete(
+        "https://app.reloadify.com/api/v2/languages/en/shopping_carts/cart_8f3k2m",
+        headers={"Authorization": "Bearer {token}"},
+    )
+    ```
+
+    ```php
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL,
+      'https://app.reloadify.com/api/v2/languages/en/shopping_carts/cart_8f3k2m');
+    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+      'Authorization: Bearer {token}',
+    ]);
+    $response = curl_exec($ch);
+    ```
+
+    </CodeGroup>
+
+  </Col>
+</Row>
+
+---
+
+## List cart products {{ tag: 'GET', label: '/v2/languages/:language_id/shopping_carts/:shopping_cart_id/products' }}
+
+<Row>
+  <Col>
+
+    This endpoint allows you to retrieve all products currently in a shopping cart. The response includes the full list of product identifiers associated with the cart.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v2/languages/en/shopping_carts/cart_8f3k2m/products">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://app.reloadify.com/api/v2/languages/en/shopping_carts/cart_8f3k2m/products \
+      -H "Authorization: Bearer {token}"
+    ```
+
+    ```js
+    const response = await fetch(
+      'https://app.reloadify.com/api/v2/languages/en/shopping_carts/cart_8f3k2m/products',
+      {
+        headers: {
+          Authorization: 'Bearer {token}',
+        },
+      },
+    )
+    const products = await response.json()
+    ```
+
+    ```python
+    import requests
+
+    response = requests.get(
+        "https://app.reloadify.com/api/v2/languages/en/shopping_carts/cart_8f3k2m/products",
+        headers={"Authorization": "Bearer {token}"},
+    )
+    products = response.json()
+    ```
+
+    ```php
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL,
+      'https://app.reloadify.com/api/v2/languages/en/shopping_carts/cart_8f3k2m/products');
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+      'Authorization: Bearer {token}',
+    ]);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    $response = curl_exec($ch);
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "prod_wool_sweater"
+        },
+        {
+          "id": "prod_leather_belt"
+        }
+      ]
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Add product to cart {{ tag: 'PUT', label: '/v2/languages/:language_id/shopping_carts/:shopping_cart_id/products/:product_id' }}
+
+<Row>
+  <Col>
+
+    This endpoint allows you to add a product to an existing shopping cart. The product is identified by its product ID in the URL path.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PUT" label="/v2/languages/en/shopping_carts/cart_8f3k2m/products/prod_running_shoes">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PUT https://app.reloadify.com/api/v2/languages/en/shopping_carts/cart_8f3k2m/products/prod_running_shoes \
+      -H "Authorization: Bearer {token}"
+    ```
+
+    ```js
+    const response = await fetch(
+      'https://app.reloadify.com/api/v2/languages/en/shopping_carts/cart_8f3k2m/products/prod_running_shoes',
+      {
+        method: 'PUT',
+        headers: {
+          Authorization: 'Bearer {token}',
+        },
+      },
+    )
+    ```
+
+    ```python
+    import requests
+
+    response = requests.put(
+        "https://app.reloadify.com/api/v2/languages/en/shopping_carts/cart_8f3k2m/products/prod_running_shoes",
+        headers={"Authorization": "Bearer {token}"},
+    )
+    ```
+
+    ```php
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL,
+      'https://app.reloadify.com/api/v2/languages/en/shopping_carts/cart_8f3k2m/products/prod_running_shoes');
+    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'PUT');
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+      'Authorization: Bearer {token}',
+    ]);
+    $response = curl_exec($ch);
+    ```
+
+    </CodeGroup>
+
+  </Col>
+</Row>
+
+---
+
+## Remove product from cart {{ tag: 'DELETE', label: '/v2/languages/:language_id/shopping_carts/:shopping_cart_id/products/:product_id' }}
+
+<Row>
+  <Col>
+
+    This endpoint allows you to remove a product from a shopping cart. The product is identified by its product ID in the URL path.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="DELETE" label="/v2/languages/en/shopping_carts/cart_8f3k2m/products/prod_leather_belt">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X DELETE https://app.reloadify.com/api/v2/languages/en/shopping_carts/cart_8f3k2m/products/prod_leather_belt \
+      -H "Authorization: Bearer {token}"
+    ```
+
+    ```js
+    const response = await fetch(
+      'https://app.reloadify.com/api/v2/languages/en/shopping_carts/cart_8f3k2m/products/prod_leather_belt',
+      {
+        method: 'DELETE',
+        headers: {
+          Authorization: 'Bearer {token}',
+        },
+      },
+    )
+    ```
+
+    ```python
+    import requests
+
+    response = requests.delete(
+        "https://app.reloadify.com/api/v2/languages/en/shopping_carts/cart_8f3k2m/products/prod_leather_belt",
+        headers={"Authorization": "Bearer {token}"},
+    )
+    ```
+
+    ```php
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL,
+      'https://app.reloadify.com/api/v2/languages/en/shopping_carts/cart_8f3k2m/products/prod_leather_belt');
+    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+      'Authorization: Bearer {token}',
+    ]);
+    $response = curl_exec($ch);
+    ```
+
+    </CodeGroup>
+
+  </Col>
+</Row>

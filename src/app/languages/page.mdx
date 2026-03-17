@@ -1,0 +1,306 @@
+export const metadata = {
+  title: 'Languages',
+  description:
+    'On this page, we will dive into the language endpoints. Languages scope all resources in the Reloadify API.',
+}
+
+export const sections = [
+  { title: 'The language model', id: 'the-language-model' },
+  { title: 'List all languages', id: 'list-all-languages' },
+  { title: 'Create or update a language', id: 'create-or-update-a-language' },
+  { title: 'Retrieve a language', id: 'retrieve-a-language' },
+  { title: 'Delete a language', id: 'delete-a-language' },
+]
+
+# Languages
+
+Languages are the top-level scope in the Reloadify API. All resources — profiles, products, orders, and more — belong to a language. If your store operates in multiple languages or regions, each one is represented as a separate language. {{ className: 'lead' }}
+
+## The language model
+
+The language model represents a store language or region in your Reloadify account.
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">
+    Unique identifier for the language.
+  </Property>
+</Properties>
+
+---
+
+## List all languages {{ tag: 'GET', label: '/v2/languages' }}
+
+<Row>
+  <Col>
+
+    This endpoint allows you to retrieve a paginated list of all languages in your account.
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="page" type="integer">
+        Page offset to fetch. Defaults to `1`.
+      </Property>
+      <Property name="per_page" type="integer">
+        Number of items per page. Defaults to `10`, maximum `250`.
+      </Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v2/languages">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://app.reloadify.com/api/v2/languages \
+      -H "Authorization: Bearer {token}"
+    ```
+
+    ```js
+    const response = await fetch(
+      'https://app.reloadify.com/api/v2/languages',
+      {
+        headers: {
+          Authorization: 'Bearer {token}',
+        },
+      },
+    )
+    const languages = await response.json()
+    ```
+
+    ```python
+    import requests
+
+    response = requests.get(
+        "https://app.reloadify.com/api/v2/languages",
+        headers={"Authorization": "Bearer {token}"},
+    )
+    languages = response.json()
+    ```
+
+    ```php
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL,
+      'https://app.reloadify.com/api/v2/languages');
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+      'Authorization: Bearer {token}',
+    ]);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    $response = curl_exec($ch);
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "en"
+        },
+        {
+          "id": "nl"
+        },
+        {
+          "id": "de"
+        }
+      ]
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Create or update a language {{ tag: 'PUT', label: '/v2/languages' }}
+
+<Row>
+  <Col>
+
+    This endpoint allows you to create or update a language configuration.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PUT" label="/v2/languages">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PUT https://app.reloadify.com/api/v2/languages \
+      -H "Authorization: Bearer {token}" \
+      -H "Content-Type: application/json" \
+      -d '{"language": {"id": "fr"}}'
+    ```
+
+    ```js
+    const response = await fetch(
+      'https://app.reloadify.com/api/v2/languages',
+      {
+        method: 'PUT',
+        headers: {
+          Authorization: 'Bearer {token}',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ language: { id: 'fr' } }),
+      },
+    )
+    ```
+
+    ```python
+    import requests
+
+    response = requests.put(
+        "https://app.reloadify.com/api/v2/languages",
+        headers={
+            "Authorization": "Bearer {token}",
+            "Content-Type": "application/json",
+        },
+        json={"language": {"id": "fr"}},
+    )
+    ```
+
+    ```php
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL,
+      'https://app.reloadify.com/api/v2/languages');
+    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'PUT');
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+      'Authorization: Bearer {token}',
+      'Content-Type: application/json',
+    ]);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
+      'language' => ['id' => 'fr'],
+    ]));
+    $response = curl_exec($ch);
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "id": "fr"
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve a language {{ tag: 'GET', label: '/v2/languages/:language_id' }}
+
+<Row>
+  <Col>
+
+    This endpoint allows you to retrieve a specific language by its ID.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v2/languages/en">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://app.reloadify.com/api/v2/languages/en \
+      -H "Authorization: Bearer {token}"
+    ```
+
+    ```js
+    const response = await fetch(
+      'https://app.reloadify.com/api/v2/languages/en',
+      {
+        headers: {
+          Authorization: 'Bearer {token}',
+        },
+      },
+    )
+    const language = await response.json()
+    ```
+
+    ```python
+    import requests
+
+    response = requests.get(
+        "https://app.reloadify.com/api/v2/languages/en",
+        headers={"Authorization": "Bearer {token}"},
+    )
+    language = response.json()
+    ```
+
+    ```php
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL,
+      'https://app.reloadify.com/api/v2/languages/en');
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+      'Authorization: Bearer {token}',
+    ]);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    $response = curl_exec($ch);
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "id": "en"
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Delete a language {{ tag: 'DELETE', label: '/v2/languages/:language_id' }}
+
+<Row>
+  <Col>
+
+    This endpoint allows you to delete a language. This is a destructive action — all resources associated with this language will also be removed.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="DELETE" label="/v2/languages/fr">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X DELETE https://app.reloadify.com/api/v2/languages/fr \
+      -H "Authorization: Bearer {token}"
+    ```
+
+    ```js
+    const response = await fetch(
+      'https://app.reloadify.com/api/v2/languages/fr',
+      {
+        method: 'DELETE',
+        headers: {
+          Authorization: 'Bearer {token}',
+        },
+      },
+    )
+    ```
+
+    ```python
+    import requests
+
+    response = requests.delete(
+        "https://app.reloadify.com/api/v2/languages/fr",
+        headers={"Authorization": "Bearer {token}"},
+    )
+    ```
+
+    ```php
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL,
+      'https://app.reloadify.com/api/v2/languages/fr');
+    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+      'Authorization: Bearer {token}',
+    ]);
+    $response = curl_exec($ch);
+    ```
+
+    </CodeGroup>
+
+  </Col>
+</Row>

@@ -1,0 +1,515 @@
+export const metadata = {
+  title: 'Brands',
+  description:
+    'On this page, we will dive into the different brand endpoints you can use to manage product brands programmatically.',
+}
+
+export const sections = [
+  { title: 'The brand model', id: 'the-brand-model' },
+  { title: 'List all brands', id: 'list-all-brands' },
+  { title: 'Create or update a brand', id: 'create-or-update-a-brand' },
+  { title: 'Retrieve a brand', id: 'retrieve-a-brand' },
+  { title: 'Delete a brand', id: 'delete-a-brand' },
+  { title: 'List brand products', id: 'list-brand-products' },
+]
+
+# Brands
+
+Brands represent the manufacturers or labels of the products in your store. Each brand belongs to a language and can be associated with multiple products. All brand endpoints are scoped to a language. {{ className: 'lead' }}
+
+## The brand model
+
+The brand model contains all the information about a product brand, including its name, content description, and any custom attributes you have defined.
+
+### Properties
+
+<Properties>
+  <Property name="id" type="string">
+    Unique identifier for the brand.
+  </Property>
+  <Property name="product_ids" type="array">
+    An array of product IDs associated with this brand.
+  </Property>
+  <Property name="name" type="string">
+    The display name of the brand.
+  </Property>
+  <Property name="url" type="string">
+    The URL of the brand page in your store.
+  </Property>
+  <Property name="content" type="string">
+    A description or content block for the brand.
+  </Property>
+  <Property name="created_at" type="timestamp">
+    Timestamp of when the brand was created.
+  </Property>
+  <Property name="updated_at" type="timestamp">
+    Timestamp of when the brand was last updated.
+  </Property>
+  <Property name="custom_attributes" type="array">
+    An array of custom attribute objects with `name` and a value field (`string_value`, `integer_value`, `date_value`, `datetime_value`, or `boolean_value`).
+  </Property>
+</Properties>
+
+---
+
+## List all brands {{ tag: 'GET', label: '/v2/languages/:language_id/brands' }}
+
+<Row>
+  <Col>
+
+    This endpoint allows you to retrieve a paginated list of all brands for a given language. By default, a maximum of ten brands are shown per page, with a maximum of 250 per page.
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="page" type="integer">
+        Page offset to fetch. Defaults to `1`.
+      </Property>
+      <Property name="per_page" type="integer">
+        Number of brands per page. Defaults to `10`, maximum `250`.
+      </Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v2/languages/:language_id/brands">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://app.reloadify.com/api/v2/languages/en/brands \
+      -H "Authorization: Bearer {token}" \
+      -d per_page=10 \
+      -d page=1
+    ```
+
+    ```js
+    const response = await fetch(
+      'https://app.reloadify.com/api/v2/languages/en/brands?per_page=10&page=1',
+      {
+        headers: {
+          Authorization: 'Bearer {token}',
+        },
+      },
+    )
+    const brands = await response.json()
+    ```
+
+    ```python
+    import requests
+
+    response = requests.get(
+        "https://app.reloadify.com/api/v2/languages/en/brands",
+        headers={"Authorization": "Bearer {token}"},
+        params={"per_page": 10, "page": 1},
+    )
+    brands = response.json()
+    ```
+
+    ```php
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL,
+      'https://app.reloadify.com/api/v2/languages/en/brands?per_page=10&page=1');
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+      'Authorization: Bearer {token}',
+    ]);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    $response = curl_exec($ch);
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "brand_001",
+          "product_ids": ["prod_301", "prod_302", "prod_303"],
+          "name": "Samsung",
+          "url": "https://example.com/brands/samsung",
+          "content": "Leading global technology company specializing in electronics and appliances.",
+          "created_at": "2025-03-10T09:00:00Z",
+          "updated_at": "2025-08-22T16:45:00Z",
+          "custom_attributes": []
+        },
+        {
+          "id": "brand_002",
+          "product_ids": ["prod_401", "prod_402"],
+          "name": "Nike",
+          "url": "https://example.com/brands/nike",
+          "content": "World-renowned sportswear and athletic footwear brand.",
+          "created_at": "2025-04-15T11:30:00Z",
+          "updated_at": "2025-09-01T10:00:00Z",
+          "custom_attributes": []
+        }
+      ]
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Create or update a brand {{ tag: 'PUT', label: '/v2/languages/:language_id/brands' }}
+
+<Row>
+  <Col>
+
+    This endpoint allows you to create a new brand or update an existing one. If a brand with the given ID already exists, it will be updated with the provided fields.
+
+    ### Required attributes
+
+    <Properties>
+      <Property name="id" type="string">
+        The unique identifier for the brand.
+      </Property>
+      <Property name="name" type="string">
+        The display name of the brand.
+      </Property>
+    </Properties>
+
+    ### Optional attributes
+
+    <Properties>
+      <Property name="content" type="string">
+        A description or content block for the brand.
+      </Property>
+      <Property name="url" type="string">
+        The URL of the brand page in your store.
+      </Property>
+      <Property name="created_at" type="timestamp">
+        The creation timestamp. Defaults to the current time.
+      </Property>
+      <Property name="updated_at" type="timestamp">
+        The last updated timestamp. Defaults to the current time.
+      </Property>
+      <Property name="custom_attributes" type="array">
+        An array of custom attribute objects. Each object requires a `name` and one value field: `string_value`, `integer_value`, `date_value`, `datetime_value`, or `boolean_value`.
+      </Property>
+    </Properties>
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="PUT" label="/v2/languages/:language_id/brands">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X PUT https://app.reloadify.com/api/v2/languages/en/brands \
+      -H "Authorization: Bearer {token}" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "brand": {
+          "id": "brand_003",
+          "name": "Nike",
+          "content": "World-renowned sportswear and athletic footwear brand.",
+          "url": "https://example.com/brands/nike",
+          "custom_attributes": [
+            {
+              "name": "country_of_origin",
+              "string_value": "United States"
+            }
+          ]
+        }
+      }'
+    ```
+
+    ```js
+    const response = await fetch(
+      'https://app.reloadify.com/api/v2/languages/en/brands',
+      {
+        method: 'PUT',
+        headers: {
+          Authorization: 'Bearer {token}',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          brand: {
+            id: 'brand_003',
+            name: 'Nike',
+            content: 'World-renowned sportswear and athletic footwear brand.',
+            url: 'https://example.com/brands/nike',
+            custom_attributes: [
+              {
+                name: 'country_of_origin',
+                string_value: 'United States',
+              },
+            ],
+          },
+        }),
+      },
+    )
+    ```
+
+    ```python
+    import requests
+
+    response = requests.put(
+        "https://app.reloadify.com/api/v2/languages/en/brands",
+        headers={
+            "Authorization": "Bearer {token}",
+            "Content-Type": "application/json",
+        },
+        json={
+            "brand": {
+                "id": "brand_003",
+                "name": "Nike",
+                "content": "World-renowned sportswear and athletic footwear brand.",
+                "url": "https://example.com/brands/nike",
+                "custom_attributes": [
+                    {
+                        "name": "country_of_origin",
+                        "string_value": "United States",
+                    }
+                ],
+            }
+        },
+    )
+    ```
+
+    ```php
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL,
+      'https://app.reloadify.com/api/v2/languages/en/brands');
+    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'PUT');
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+      'Authorization: Bearer {token}',
+      'Content-Type: application/json',
+    ]);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
+      'brand' => [
+        'id' => 'brand_003',
+        'name' => 'Nike',
+        'content' => 'World-renowned sportswear and athletic footwear brand.',
+        'url' => 'https://example.com/brands/nike',
+      ],
+    ]));
+    $response = curl_exec($ch);
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "id": "brand_003",
+      "product_ids": [],
+      "name": "Nike",
+      "url": "https://example.com/brands/nike",
+      "content": "World-renowned sportswear and athletic footwear brand.",
+      "created_at": "2025-10-01T08:00:00Z",
+      "updated_at": "2025-10-01T08:00:00Z",
+      "custom_attributes": [
+        {
+          "name": "country_of_origin",
+          "string_value": "United States"
+        }
+      ]
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Retrieve a brand {{ tag: 'GET', label: '/v2/languages/:language_id/brands/:brand_id' }}
+
+<Row>
+  <Col>
+
+    This endpoint allows you to retrieve a brand by providing the brand ID. Refer to [the model](#the-brand-model) at the top of this page to see which properties are included with brand objects.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v2/languages/en/brands/brand_001">
+
+    ```bash {{ title: 'cURL' }}
+    curl https://app.reloadify.com/api/v2/languages/en/brands/brand_001 \
+      -H "Authorization: Bearer {token}"
+    ```
+
+    ```js
+    const response = await fetch(
+      'https://app.reloadify.com/api/v2/languages/en/brands/brand_001',
+      {
+        headers: {
+          Authorization: 'Bearer {token}',
+        },
+      },
+    )
+    const brand = await response.json()
+    ```
+
+    ```python
+    import requests
+
+    response = requests.get(
+        "https://app.reloadify.com/api/v2/languages/en/brands/brand_001",
+        headers={"Authorization": "Bearer {token}"},
+    )
+    brand = response.json()
+    ```
+
+    ```php
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL,
+      'https://app.reloadify.com/api/v2/languages/en/brands/brand_001');
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+      'Authorization: Bearer {token}',
+    ]);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    $response = curl_exec($ch);
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "id": "brand_001",
+      "product_ids": ["prod_301", "prod_302", "prod_303"],
+      "name": "Samsung",
+      "url": "https://example.com/brands/samsung",
+      "content": "Leading global technology company specializing in electronics and appliances.",
+      "created_at": "2025-03-10T09:00:00Z",
+      "updated_at": "2025-08-22T16:45:00Z",
+      "custom_attributes": []
+    }
+    ```
+
+  </Col>
+</Row>
+
+---
+
+## Delete a brand {{ tag: 'DELETE', label: '/v2/languages/:language_id/brands/:brand_id' }}
+
+<Row>
+  <Col>
+
+    This endpoint allows you to delete a brand. Be careful — this action is irreversible and will remove the brand and its associations.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="DELETE" label="/v2/languages/en/brands/brand_003">
+
+    ```bash {{ title: 'cURL' }}
+    curl -X DELETE https://app.reloadify.com/api/v2/languages/en/brands/brand_003 \
+      -H "Authorization: Bearer {token}"
+    ```
+
+    ```js
+    const response = await fetch(
+      'https://app.reloadify.com/api/v2/languages/en/brands/brand_003',
+      {
+        method: 'DELETE',
+        headers: {
+          Authorization: 'Bearer {token}',
+        },
+      },
+    )
+    ```
+
+    ```python
+    import requests
+
+    response = requests.delete(
+        "https://app.reloadify.com/api/v2/languages/en/brands/brand_003",
+        headers={"Authorization": "Bearer {token}"},
+    )
+    ```
+
+    ```php
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL,
+      'https://app.reloadify.com/api/v2/languages/en/brands/brand_003');
+    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+      'Authorization: Bearer {token}',
+    ]);
+    $response = curl_exec($ch);
+    ```
+
+    </CodeGroup>
+
+  </Col>
+</Row>
+
+---
+
+## List brand products {{ tag: 'GET', label: '/v2/languages/:language_id/brands/:brand_id/products' }}
+
+<Row>
+  <Col>
+
+    This endpoint allows you to retrieve a list of all products that belong to a specific brand.
+
+  </Col>
+  <Col sticky>
+
+    <CodeGroup title="Request" tag="GET" label="/v2/languages/en/brands/brand_001/products">
+
+    ```bash {{ title: 'cURL' }}
+    curl -G https://app.reloadify.com/api/v2/languages/en/brands/brand_001/products \
+      -H "Authorization: Bearer {token}"
+    ```
+
+    ```js
+    const response = await fetch(
+      'https://app.reloadify.com/api/v2/languages/en/brands/brand_001/products',
+      {
+        headers: {
+          Authorization: 'Bearer {token}',
+        },
+      },
+    )
+    const products = await response.json()
+    ```
+
+    ```python
+    import requests
+
+    response = requests.get(
+        "https://app.reloadify.com/api/v2/languages/en/brands/brand_001/products",
+        headers={"Authorization": "Bearer {token}"},
+    )
+    products = response.json()
+    ```
+
+    ```php
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL,
+      'https://app.reloadify.com/api/v2/languages/en/brands/brand_001/products');
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+      'Authorization: Bearer {token}',
+    ]);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    $response = curl_exec($ch);
+    ```
+
+    </CodeGroup>
+
+    ```json {{ title: 'Response' }}
+    {
+      "data": [
+        {
+          "id": "prod_301",
+          "name": "Samsung Galaxy S24",
+          "url": "https://example.com/products/galaxy-s24"
+        },
+        {
+          "id": "prod_302",
+          "name": "Samsung QLED TV 65\"",
+          "url": "https://example.com/products/qled-tv-65"
+        },
+        {
+          "id": "prod_303",
+          "name": "Samsung Galaxy Buds Pro",
+          "url": "https://example.com/products/galaxy-buds-pro"
+        }
+      ]
+    }
+    ```
+
+  </Col>
+</Row>

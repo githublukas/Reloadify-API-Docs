@@ -1,0 +1,43 @@
+import { Guides } from '@/components/Guides'
+import { Resources } from '@/components/Resources'
+import { HeroPattern } from '@/components/HeroPattern'
+
+export const metadata = {
+  title: 'API Documentation',
+  description:
+    'Learn everything there is to know about the Reloadify API and integrate Reloadify into your e-commerce platform.',
+}
+
+export const sections = [
+  { title: 'Guides', id: 'guides' },
+  { title: 'Resources', id: 'resources' },
+]
+
+<HeroPattern />
+
+# Reloadify API Documentation
+
+Use the Reloadify API to sync profiles, products, orders, shopping carts, and more from your e-commerce platform. Build powerful retention automations with full control over your data. {{ className: 'lead' }}
+
+<div className="not-prose mt-6 mb-16 flex gap-3">
+  <Button href="/quickstart" arrow="right">
+    <>Quickstart</>
+  </Button>
+  <Button href="/authentication" variant="outline">
+    <>Authentication</>
+  </Button>
+</div>
+
+## Getting started {{ anchor: false }}
+
+To get started, obtain your API credentials from the [Reloadify dashboard](https://app.reloadify.com). Authenticate using OAuth2 to get an access token, then start syncing your e-commerce data using our REST API. All resources are scoped to a language, so you'll need a `language_id` for most endpoints. {{ className: 'lead' }}
+
+<div className="not-prose">
+  <Button href="/authentication" variant="text" arrow="right">
+    <>Get your API credentials</>
+  </Button>
+</div>
+
+<Guides />
+
+<Resources />
