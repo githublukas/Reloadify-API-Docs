@@ -77,7 +77,7 @@ function CopyButton({ code }: { code: string }) {
       className={clsx(
         'group/button absolute top-3.5 right-4 overflow-hidden rounded-full py-1 pr-3 pl-2 text-2xs font-medium opacity-0 backdrop-blur-sm transition group-hover:opacity-100 focus:opacity-100',
         copied
-          ? 'bg-teal-400/10 ring-1 ring-teal-400/20 ring-inset'
+          ? 'bg-lime-400/10 ring-1 ring-lime-400/20 ring-inset'
           : 'bg-white/5 hover:bg-white/7.5 dark:bg-white/2.5 dark:hover:bg-white/5',
       )}
       onClick={() => {
@@ -99,7 +99,7 @@ function CopyButton({ code }: { code: string }) {
       <span
         aria-hidden={!copied}
         className={clsx(
-          'pointer-events-none absolute inset-0 flex items-center justify-center text-teal-400 transition duration-300',
+          'pointer-events-none absolute inset-0 flex items-center justify-center text-lime-400 transition duration-300',
           !copied && 'translate-y-1.5 opacity-0',
         )}
       >
@@ -197,7 +197,7 @@ function CodeGroupHeader({
               className={clsx(
                 'border-b py-3 transition data-selected:not-data-focus:outline-hidden',
                 childIndex === selectedIndex
-                  ? 'border-teal-500 text-teal-400'
+                  ? 'border-lime-500 text-lime-400'
                   : 'border-transparent text-zinc-400 hover:text-zinc-300',
               )}
             >

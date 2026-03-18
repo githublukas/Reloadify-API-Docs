@@ -7,9 +7,9 @@ const variantStyles = {
 
 const colorStyles = {
   teal: {
-    small: 'text-teal-500 dark:text-teal-400',
+    small: 'text-lime-500 dark:text-lime-400',
     medium:
-      'ring-teal-300 dark:ring-teal-400/30 bg-teal-400/10 text-teal-500 dark:text-teal-400',
+      'ring-lime-300 dark:ring-lime-400/30 bg-lime-400/10 text-lime-500 dark:text-lime-400',
   },
   sky: {
     small: 'text-sky-500',
